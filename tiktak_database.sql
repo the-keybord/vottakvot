@@ -27,7 +27,7 @@ DROP TABLE IF EXISTS `resources`;
 CREATE TABLE `resources` (
   `id` int NOT NULL AUTO_INCREMENT,
   `user_id` int DEFAULT NULL,
-  `code` varchar(10) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `code` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
   `title` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '',
   `type` enum('redirect','text','files','hosting','links','course') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'redirect',
   `content_link` text COLLATE utf8mb4_unicode_ci,
@@ -58,7 +58,7 @@ DROP TABLE IF EXISTS `resource_files`;
 CREATE TABLE `resource_files` (
   `id` int NOT NULL AUTO_INCREMENT,
   `resource_id` int NOT NULL,
-  `code` varchar(10) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `code` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL,
   `original_filename` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
   `stored_filename` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
   `s3_key` varchar(500) COLLATE utf8mb4_unicode_ci NOT NULL,

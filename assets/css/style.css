@@ -2537,6 +2537,18 @@ textarea.form-control {
   box-sizing: border-box;
 }
 
+.gateway-code-input.is-long-code {
+  font-size: 1.45rem;
+  letter-spacing: 0.12em;
+  text-indent: 0.12em;
+}
+
+.gateway-code-input.is-very-long-code {
+  font-size: 1.1rem;
+  letter-spacing: 0.06em;
+  text-indent: 0.06em;
+}
+
 .gateway-code-input::placeholder {
   font-family: var(--font-mono);
   font-size: 1.5rem;
@@ -2623,6 +2635,18 @@ textarea.form-control {
     font-size: 1.5rem;
     letter-spacing: 0.18em;
     text-indent: 0.18em;
+  }
+
+  .gateway-code-input.is-long-code {
+    font-size: 1.15rem;
+    letter-spacing: 0.09em;
+    text-indent: 0.09em;
+  }
+
+  .gateway-code-input.is-very-long-code {
+    font-size: 0.92rem;
+    letter-spacing: 0.04em;
+    text-indent: 0.04em;
   }
 
   .gateway-code-input::placeholder,

@@ -120,9 +120,24 @@ function initResourceForm() {
         btnEditAddLink.addEventListener('click', () => addLinkRow('editLinksContainer'));
     }
 
+    const sanitizeCodeField = (el) => {
+        const maxLen = el.maxLength > 0 ? el.maxLength : 32;
+        let val = el.value.replace(/[^a-zA-Z0-9-]/g, '').toUpperCase();
+        if (val.length > maxLen) val = val.substring(0, maxLen);
+        el.value = val;
+    };
+
     const codeInput = document.getElementById('inputCode');
     if (codeInput) {
-        codeInput.addEventListener('input', updateNoticeCodes);
+        codeInput.addEventListener('input', () => {
+            sanitizeCodeField(codeInput);
+            updateNoticeCodes();
+        });
+    }
+
+    const editCodeInput = document.getElementById('editCode');
+    if (editCodeInput) {
+        editCodeInput.addEventListener('input', () => sanitizeCodeField(editCodeInput));
     }
 
     // Expiry Preset Chips
@@ -487,7 +502,7 @@ function addLinkRow(containerId, title = '', url = '') {
         <span class="link-item-handle" title="Button link">🔗</span>
         <div class="link-item-fields">
             <input type="text" class="form-control link-title-input" placeholder="Button Label (e.g. Lecture Slides, Quiz 1)" value="${escapeHtmlAttr(title)}">
-            <input type="text" class="form-control link-url-input" placeholder="Destination URL or 6-letter Code (e.g. https://... or ABCDEF)" value="${escapeHtmlAttr(url)}">
+            <input type="text" class="form-control link-url-input" placeholder="Destination URL or Access Code (e.g. https://... or CS-101)" value="${escapeHtmlAttr(url)}">
         </div>
         <button type="button" class="link-item-remove" title="Remove this button" onclick="this.closest('.link-item-row').remove()">&times;</button>
     `;
@@ -872,7 +887,18 @@ async function handleEditSubmit(e) {
  * QR Code Generator for Classroom Projectors
  */
 function showQrCode(code, fullUrl) {
-    document.getElementById('qrModalCode').innerText = code;
+    const qrCodeEl = document.getElementById('qrModalCode');
+    qrCodeEl.innerText = code;
+    if (code.length > 16) {
+        qrCodeEl.style.fontSize = '1.45rem';
+        qrCodeEl.style.letterSpacing = '0.06em';
+    } else if (code.length > 10) {
+        qrCodeEl.style.fontSize = '2rem';
+        qrCodeEl.style.letterSpacing = '0.1em';
+    } else {
+        qrCodeEl.style.fontSize = '3rem';
+        qrCodeEl.style.letterSpacing = '0.2em';
+    }
     document.getElementById('qrModalUrl').innerText = fullUrl;
 
     const qrImg = document.getElementById('qrImage');

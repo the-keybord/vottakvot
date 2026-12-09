@@ -13,11 +13,11 @@ DirectoryIndex index.php index.html
     # Route /prof or /prof/ to prof/index.php
     RewriteRule ^prof/?$ prof/index.php [L,QSA]
 
-    # Route /code=XXXXXX to index.php?code=XXXXXX
-    RewriteRule ^code=([a-zA-Z0-9]{3,10})/?$ index.php?code=$1 [L,QSA]
+    # Route /code=CODE to index.php?code=CODE (1-32 chars: A-Z, 0-9, internal dashes)
+    RewriteRule ^code=([a-zA-Z0-9](?:[a-zA-Z0-9-]{0,30}[a-zA-Z0-9])?)/?$ index.php?code=$1 [L,QSA]
 
-    # Route 6-letter direct code /ABCDEF to index.php?code=ABCDEF
-    RewriteRule ^([a-zA-Z0-9]{6})/?$ index.php?code=$1 [L,QSA]
+    # Route direct code /CODE to index.php?code=CODE
+    RewriteRule ^([a-zA-Z0-9](?:[a-zA-Z0-9-]{0,30}[a-zA-Z0-9])?)/?$ index.php?code=$1 [L,QSA]
 </IfModule>
 
 # Security Headers & Caching

@@ -230,7 +230,7 @@ $baseUrl = get_base_url();
                     <div style="padding: 4rem 2rem; text-align: center; color: var(--text-muted);">
                         <div style="font-size: 3rem; margin-bottom: 1rem;">📦</div>
                         <h3 style="font-size: 1.3rem; margin-bottom: 0.5rem; color: var(--text-main);">No resources created yet</h3>
-                        <p style="margin-bottom: 1.5rem;">Click below to generate your first 6-letter student access code.</p>
+                        <p style="margin-bottom: 1.5rem;">Click below to generate your first student access code.</p>
                         <button class="btn btn-primary" onclick="openModal('createModal')">Generate First Code</button>
                     </div>
                 <?php else: ?>
@@ -421,26 +421,26 @@ $baseUrl = get_base_url();
                         </div>
                     </div>
 
-                    <!-- 6-Letter Code Generator -->
+                    <!-- Access Code Generator -->
                     <div class="form-group">
-                        <label class="form-label" for="inputCode">6-Letter Access Code</label>
+                        <label class="form-label" for="inputCode">Access Code</label>
                         <div style="display: flex; gap: 0.5rem;">
                             <input 
                                 type="text" 
                                 id="inputCode" 
                                 name="code" 
                                 class="form-control" 
-                                style="font-family: var(--font-mono); font-size: 1.15rem; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase;"
-                                maxlength="6" 
-                                placeholder="e.g. CS101 or click 🎲 Random"
+                                style="font-family: var(--font-mono); font-size: 1.15rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;"
+                                maxlength="<?= CODE_MAX_LENGTH ?>" 
+                                placeholder="e.g. CS-101 or click 🎲 Random"
                                 autocomplete="off"
                                 required
                             >
-                            <button type="button" id="btnGenerateCode" class="btn btn-secondary" title="Randomize 6-letter code">
+                            <button type="button" id="btnGenerateCode" class="btn btn-secondary" title="Randomize 6-character code">
                                 🎲 Random
                             </button>
                         </div>
-                        <span style="font-size: 0.78rem; color: var(--text-dim);">Students will access via <code style="color: var(--accent-cyan);">tik.tak.md/code=XXXXXX</code></span>
+                        <span style="font-size: 0.78rem; color: var(--text-dim);">Allowed: <code>A–Z</code>, <code>0–9</code>, and <code>-</code> (<?= CODE_MIN_LENGTH ?>–<?= CODE_MAX_LENGTH ?> chars, default random is <?= CODE_DEFAULT_LENGTH ?>). Access via <code style="color: var(--accent-cyan);">tik.tak.md/code=CODE</code></span>
                     </div>
 
                     <!-- Title -->
@@ -543,7 +543,7 @@ $baseUrl = get_base_url();
                                 <div>
                                     <div style="font-weight: 700; color: var(--accent-cyan); font-size: 0.95rem;">📑 Link List Buttons</div>
                                     <p style="font-size: 0.84rem; color: var(--text-muted); margin-top: 0.2rem;">
-                                        Add interactive buttons that redirect students to other links or TikTak 6-letter codes.
+                                        Add interactive buttons that redirect students to other links or TikTak access codes.
                                     </p>
                                 </div>
                                 <button type="button" class="btn btn-secondary btn-sm" id="btnCreateAddLink">
@@ -616,10 +616,10 @@ $baseUrl = get_base_url();
                 <div class="modal-body">
                     <div class="form-group">
                         <label class="form-label" for="editCode" style="display: flex; justify-content: space-between; align-items: center;">
-                            <span>Access Code (3-10 chars)</span>
+                            <span>Access Code (<?= CODE_MIN_LENGTH ?>–<?= CODE_MAX_LENGTH ?> chars: A–Z, 0–9, -)</span>
                             <button type="button" class="btn btn-secondary btn-sm" style="padding: 0.15rem 0.5rem; font-size: 0.75rem;" onclick="generateNewEditCode()">🎲 Randomize</button>
                         </label>
-                        <input type="text" id="editCode" class="form-control" maxlength="10" style="font-family: var(--font-mono); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;" autocomplete="off" required>
+                        <input type="text" id="editCode" class="form-control" maxlength="<?= CODE_MAX_LENGTH ?>" style="font-family: var(--font-mono); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;" autocomplete="off" required>
                         <span style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.25rem; display: block;">
                             Changing the code updates the access URL and automatically migrates all files, storage, and site directories.
                         </span>
@@ -1015,7 +1015,7 @@ $baseUrl = get_base_url();
             <div class="modal-body" style="padding: 0.5rem 1.75rem 1.75rem;">
                 <div style="display: flex; align-items: baseline; justify-content: center; gap: 0.6rem; margin-bottom: 1.25rem; flex-wrap: wrap;">
                     <span style="font-family: var(--font-mono); font-size: 1.6rem; font-weight: 700; color: var(--text-muted); text-transform: lowercase;">code:</span>
-                    <span id="qrModalCode" style="font-family: var(--font-mono); font-size: 3rem; font-weight: 800; letter-spacing: 0.2em; color: var(--accent-cyan); line-height: 1;"></span>
+                    <span id="qrModalCode" style="font-family: var(--font-mono); font-size: 3rem; font-weight: 800; letter-spacing: 0.2em; color: var(--accent-cyan); line-height: 1.1; word-break: break-all;"></span>
                 </div>
                 
                 <div style="background: #ffffff; padding: 1rem; border-radius: var(--radius-md); display: inline-block; box-shadow: var(--shadow-md);">

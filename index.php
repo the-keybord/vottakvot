@@ -11,12 +11,12 @@ require_once __DIR__ . '/includes/functions.php';
 // Detect code from query parameters or URI
 $code = $_GET['code'] ?? '';
 
-// Check if request uri is in format /code=XXXXXX or /XXXXXX
+// Check if request uri is in format /code=CODE or /CODE
 if (empty($code)) {
     $uri = trim(parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH), '/');
-    if (preg_match('~^code=([a-zA-Z0-9]{3,10})$~i', $uri, $matches)) {
+    if (preg_match('~^code=([a-zA-Z0-9](?:[a-zA-Z0-9-]{0,30}[a-zA-Z0-9])?)$~i', $uri, $matches)) {
         $code = $matches[1];
-    } elseif (preg_match('~^([a-zA-Z0-9]{6})$~i', $uri, $matches) && strtolower($matches[1]) !== 'assets') {
+    } elseif (preg_match('~^([a-zA-Z0-9](?:[a-zA-Z0-9-]{0,30}[a-zA-Z0-9])?)$~i', $uri, $matches) && !is_reserved_resource_code($matches[1])) {
         $code = $matches[1];
     }
 }
@@ -31,16 +31,18 @@ if (!empty($code)) {
     $resource = $stmt->fetch();
 
     if (!$resource) {
+        $safeCode = htmlspecialchars($code, ENT_QUOTES, 'UTF-8');
         $errorTitle = "Code Not Found";
-        $errorMessage = "The code <strong class='view-code-tag'>$code</strong> does not exist or may have been deleted.";
+        $errorMessage = "The code <strong class='view-code-tag'>{$safeCode}</strong> does not exist or may have been deleted.";
         require __DIR__ . '/view.php';
         exit;
     }
 
     // Check expiration
     if (is_resource_expired($resource['expires_at'])) {
+        $safeCode = htmlspecialchars($code, ENT_QUOTES, 'UTF-8');
         $errorTitle = "Resource Expired";
-        $errorMessage = "The material for code <strong class='view-code-tag'>$code</strong> has expired and is no longer accessible.";
+        $errorMessage = "The material for code <strong class='view-code-tag'>{$safeCode}</strong> has expired and is no longer accessible.";
         require __DIR__ . '/view.php';
         exit;
     }
@@ -78,7 +80,7 @@ if (!empty($code)) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="color-scheme" content="light">
     <title>tik.tak.md</title>
-    <meta name="description" content="Enter your 6-letter class code.">
+    <meta name="description" content="Enter your class code.">
     <link rel="stylesheet" href="/assets/css/style.css">
 </head>
 <body class="gateway-body">
@@ -109,7 +111,7 @@ if (!empty($code)) {
                     placeholder="ENTER CODE" 
                     autocomplete="off" 
                     spellcheck="false" 
-                    maxlength="6"
+                    maxlength="<?= CODE_MAX_LENGTH ?>"
                     autofocus
                     required
                 >

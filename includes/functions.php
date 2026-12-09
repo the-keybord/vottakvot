@@ -7,9 +7,32 @@ require_once __DIR__ . '/../config/config.php';
 require_once __DIR__ . '/../config/db.php';
 
 /**
- * Generate a random 6-letter English alphabetic code (uppercase)
+ * Sanitize a resource access code: trim, uppercase, and allow only A-Z, 0-9, and dash (-)
  */
-function generate_random_code(int $length = 6): string {
+function sanitize_resource_code(string $code): string {
+    return strtoupper(preg_replace('/[^A-Z0-9-]/i', '', trim($code)));
+}
+
+/**
+ * Validate a resource access code:
+ * - Length between CODE_MIN_LENGTH and CODE_MAX_LENGTH
+ * - Contains only uppercase letters (A-Z), digits (0-9), and dash (-)
+ * - Cannot start or end with a dash (and cannot be dash-only)
+ */
+function is_valid_resource_code(string $code): bool {
+    $min = defined('CODE_MIN_LENGTH') ? CODE_MIN_LENGTH : 1;
+    $max = defined('CODE_MAX_LENGTH') ? CODE_MAX_LENGTH : 32;
+    $len = strlen($code);
+    if ($len < $min || $len > $max) {
+        return false;
+    }
+    return (bool)preg_match('/^[A-Z0-9](?:[A-Z0-9-]*[A-Z0-9])?$/', $code);
+}
+
+/**
+ * Generate a random alphabetic code (uppercase, default 6 characters)
+ */
+function generate_random_code(int $length = CODE_DEFAULT_LENGTH): string {
     $chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; // Exclude ambiguous 'I' and 'O' if preferred, or standard A-Z
     $code = '';
     $maxIndex = strlen($chars) - 1;
@@ -26,15 +49,16 @@ function is_reserved_resource_code(string $code): bool {
     static $reserved = [
         'API', 'PROF', 'SITES', 'ASSETS', 'CONFIG', 'INCLUDES',
         'DATA', 'SCRIPTS', 'SCRATCH', 'LOGIN', 'LOGOUT', 'VIEW',
-        'INDEX', 'ADMIN', 'DASHBOARD', 'FAVICON', 'ROBOTS', 'STATIC'
+        'INDEX', 'ADMIN', 'DASHBOARD', 'FAVICON', 'ROBOTS', 'STATIC',
+        'VENDOR', 'ROUTER'
     ];
     return in_array(strtoupper(trim($code)), $reserved, true);
 }
 
 /**
- * Generate a unique 6-letter code that does not yet exist in the database
+ * Generate a unique code (default 6 characters) that does not yet exist in the database
  */
-function generate_unique_code($pdo, int $length = 6): string {
+function generate_unique_code($pdo, int $length = CODE_DEFAULT_LENGTH): string {
     $attempts = 0;
     while ($attempts < 50) {
         $code = generate_random_code($length);
@@ -325,8 +349,8 @@ function get_sites_base_dir(): string {
 }
 
 function get_site_dir(string $code): string {
-    $cleanCode = strtoupper(preg_replace('/[^A-Z0-9]/i', '', $code));
-    if (empty($cleanCode) || strlen($cleanCode) < 3) {
+    $cleanCode = sanitize_resource_code($code);
+    if (!is_valid_resource_code($cleanCode)) {
         throw new InvalidArgumentException("Invalid or empty site code: '{$code}'");
     }
     return get_sites_base_dir() . DIRECTORY_SEPARATOR . $cleanCode;

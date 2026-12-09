@@ -351,7 +351,7 @@ $expiryStatus = !$isError ? format_expiry_status($resource['expires_at'] ?? null
                 <span class="link-item-handle" title="Button link">🔗</span>
                 <div class="link-item-fields">
                     <input type="text" class="form-control inpage-link-title" placeholder="Button Label (e.g. Lecture Slides, Quiz 1)" value="${escapeHtml(title)}">
-                    <input type="text" class="form-control inpage-link-url" placeholder="Destination URL or 6-letter Code (e.g. https://... or ABCDEF)" value="${escapeHtml(url)}">
+                    <input type="text" class="form-control inpage-link-url" placeholder="Destination URL or Access Code (e.g. https://... or CS-101)" value="${escapeHtml(url)}">
                 </div>
                 <button type="button" class="link-item-remove" title="Remove button" onclick="this.closest('.link-item-row').remove()">&times;</button>
             `;

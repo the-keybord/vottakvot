@@ -36,15 +36,21 @@ if ($uri === '/prof' || $uri === '/prof/') {
     exit;
 }
 
-// Route /code=XXXXXX
-if (preg_match('~^/code=([a-zA-Z0-9]{3,10})/?$~i', $uri, $matches)) {
+// Route /code=CODE (1-32 chars: A-Z, 0-9, internal dashes)
+if (preg_match('~^/code=([a-zA-Z0-9](?:[a-zA-Z0-9-]{0,30}[a-zA-Z0-9])?)/?$~i', $uri, $matches)) {
     $_GET['code'] = $matches[1];
     require __DIR__ . '/index.php';
     exit;
 }
 
-// Route 6-letter direct code /ABCDEF
-if (preg_match('~^/([a-zA-Z0-9]{6})/?$~i', $uri, $matches) && !in_array(strtolower($matches[1]), ['assets', 'config', 'scratch', 'vendor'])) {
+// Route direct code /CODE (excluding reserved top-level paths)
+$reservedDirect = [
+    'api', 'prof', 'sites', 'assets', 'config', 'includes',
+    'data', 'scripts', 'scratch', 'login', 'logout', 'view',
+    'index', 'admin', 'dashboard', 'favicon', 'robots', 'static',
+    'vendor', 'router'
+];
+if (preg_match('~^/([a-zA-Z0-9](?:[a-zA-Z0-9-]{0,30}[a-zA-Z0-9])?)/?$~i', $uri, $matches) && !in_array(strtolower($matches[1]), $reservedDirect, true)) {
     $_GET['code'] = $matches[1];
     require __DIR__ . '/index.php';
     exit;

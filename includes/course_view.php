@@ -219,7 +219,7 @@ if (!is_array($courseCards)) {
 
                 <div class="form-group">
                     <label class="form-label" for="cardUrlInput">Destination URL or Code *</label>
-                    <input type="text" id="cardUrlInput" class="form-control" placeholder="e.g. https://scratch.mit.edu or 6-letter code" required autocomplete="off">
+                    <input type="text" id="cardUrlInput" class="form-control" placeholder="e.g. https://scratch.mit.edu or access code (CS-101)" required autocomplete="off">
                 </div>
 
                 <div class="form-group">
@@ -488,7 +488,10 @@ async function handleCourseCardSubmit(e) {
         return;
     }
 
-    if (url.match(/^[A-Za-z0-9]{3,10}$/)) {
+    const codeMatch = url.match(/^code=([A-Za-z0-9](?:[A-Za-z0-9-]{0,30}[A-Za-z0-9])?)$/i);
+    if (codeMatch) {
+        url = '/code=' + codeMatch[1].toUpperCase();
+    } else if (/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,30}[A-Za-z0-9])?$/.test(url)) {
         url = '/code=' + url.toUpperCase();
     } else if (!url.match(/^(https?:\/\/|\/|#)/i)) {
         url = 'https://' + url;

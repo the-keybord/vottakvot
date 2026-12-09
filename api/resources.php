@@ -33,7 +33,7 @@ if ($action === 'create') {
         exit;
     }
 
-    $code = strtoupper(trim($input['code'] ?? ''));
+    $rawCode = trim((string)($input['code'] ?? ''));
     $title = trim($input['title'] ?? '');
     $rawType = $input['type'] ?? 'redirect';
     $type = in_array($rawType, ['redirect', 'text', 'files', 'hosting', 'links', 'course']) ? $rawType : 'redirect';
@@ -44,14 +44,32 @@ if ($action === 'create') {
 
     $userId = $_SESSION['tiktak_user_id'] ?? null;
 
-    if (empty($code) || strlen($code) < 3 || strlen($code) > 10 || is_reserved_resource_code($code)) {
+    if ($rawCode === '') {
         $code = generate_unique_code($pdo);
     } else {
-        // If code already exists, silently generate a new unique one
+        $code = strtoupper($rawCode);
+        if (!is_valid_resource_code($code)) {
+            echo json_encode([
+                'success' => false,
+                'error' => 'Access code must be ' . CODE_MIN_LENGTH . '–' . CODE_MAX_LENGTH . ' characters using only uppercase letters (A–Z), numbers (0–9), and internal dashes (-).'
+            ]);
+            exit;
+        }
+        if (is_reserved_resource_code($code)) {
+            echo json_encode([
+                'success' => false,
+                'error' => "Access code '{$code}' is reserved by the system. Please choose a different code."
+            ]);
+            exit;
+        }
         $stmt = $pdo->prepare("SELECT id FROM resources WHERE code = ? LIMIT 1");
         $stmt->execute([$code]);
         if ($stmt->fetch()) {
-            $code = generate_unique_code($pdo);
+            echo json_encode([
+                'success' => false,
+                'error' => "Access code '{$code}' is already taken by another resource."
+            ]);
+            exit;
         }
     }
 
@@ -126,9 +144,9 @@ if ($action === 'create') {
             if ($lTitle === '' && $lUrl === '') continue;
             if ($lTitle === '') $lTitle = $lUrl;
             if (!empty($lUrl)) {
-                if (preg_match('/^[A-Za-z0-9]{3,10}$/', $lUrl)) {
+                if (is_valid_resource_code(strtoupper($lUrl))) {
                     $lUrl = '/code=' . strtoupper($lUrl);
-                } elseif (preg_match('/^code=([A-Za-z0-9]{3,10})$/i', $lUrl, $m)) {
+                } elseif (preg_match('/^code=(.+)$/i', $lUrl, $m) && is_valid_resource_code(strtoupper($m[1]))) {
                     $lUrl = '/code=' . strtoupper($m[1]);
                 } elseif (!preg_match('~^(https?://|/|#)~i', $lUrl)) {
                     $lUrl = 'https://' . $lUrl;
@@ -219,7 +237,7 @@ if ($action === 'update') {
     $title = trim($input['title'] ?? '');
     $contentLink = trim($input['content_link'] ?? '');
     $contentText = trim($input['content_text'] ?? '');
-    $newCode = strtoupper(preg_replace('/[^A-Z0-9]/i', '', trim($input['code'] ?? '')));
+    $newCode = strtoupper(trim((string)($input['code'] ?? '')));
 
     if (empty($id)) {
         echo json_encode(['success' => false, 'error' => 'Invalid ID']);
@@ -239,8 +257,11 @@ if ($action === 'update') {
 
     // Handle code change if requested
     if ($newCode !== '' && $newCode !== $oldCode) {
-        if (strlen($newCode) < 3 || strlen($newCode) > 10 || !preg_match('/^[A-Z0-9]+$/', $newCode)) {
-            echo json_encode(['success' => false, 'error' => 'Access code must be between 3 and 10 alphanumeric characters.']);
+        if (!is_valid_resource_code($newCode)) {
+            echo json_encode([
+                'success' => false,
+                'error' => 'Access code must be ' . CODE_MIN_LENGTH . '–' . CODE_MAX_LENGTH . ' characters using only uppercase letters (A–Z), numbers (0–9), and internal dashes (-).'
+            ]);
             exit;
         }
 
@@ -304,9 +325,9 @@ if ($action === 'update') {
             if ($lTitle === '' && $lUrl === '') continue;
             if ($lTitle === '') $lTitle = $lUrl;
             if (!empty($lUrl)) {
-                if (preg_match('/^[A-Za-z0-9]{3,10}$/', $lUrl)) {
+                if (is_valid_resource_code(strtoupper($lUrl))) {
                     $lUrl = '/code=' . strtoupper($lUrl);
-                } elseif (preg_match('/^code=([A-Za-z0-9]{3,10})$/i', $lUrl, $m)) {
+                } elseif (preg_match('/^code=(.+)$/i', $lUrl, $m) && is_valid_resource_code(strtoupper($m[1]))) {
                     $lUrl = '/code=' . strtoupper($m[1]);
                 } elseif (!preg_match('~^(https?://|/|#)~i', $lUrl)) {
                     $lUrl = 'https://' . $lUrl;

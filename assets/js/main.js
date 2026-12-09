@@ -27,7 +27,7 @@ function initTheme() {
 }
 
 /**
- * Search Engine Code Input & Auto-Submit
+ * Search Engine Code Input
  */
 function initSearchEngine() {
     const searchForm = document.getElementById('searchForm');
@@ -35,24 +35,28 @@ function initSearchEngine() {
 
     if (!searchInput) return;
 
+    const maxLen = searchInput.maxLength > 0 ? searchInput.maxLength : 32;
+
+    const updateInputSizing = (val) => {
+        searchInput.classList.toggle('is-long-code', val.length > 8 && val.length <= 14);
+        searchInput.classList.toggle('is-very-long-code', val.length > 14);
+    };
+
     // Focus immediately on load
     searchInput.focus();
 
-    // Force uppercase and clean non-alphanumeric characters
+    // Force uppercase and allow only A-Z, 0-9, and dash (-)
     searchInput.addEventListener('input', (e) => {
-        let val = e.target.value.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
-        if (val.length > 10) val = val.substring(0, 10);
+        let val = e.target.value.replace(/[^a-zA-Z0-9-]/g, '').toUpperCase();
+        if (val.length > maxLen) val = val.substring(0, maxLen);
         e.target.value = val;
-
-        // Auto-submit when user reaches 6 letters for lightning-fast access
-        if (val.length === 6 && e.inputType !== 'deleteContentBackward') {
-            searchForm.submit();
-        }
+        updateInputSizing(val);
     });
 
     if (searchForm) {
         searchForm.addEventListener('submit', (e) => {
-            const code = searchInput.value.trim().toUpperCase();
+            const code = searchInput.value.replace(/[^a-zA-Z0-9-]/g, '').trim().toUpperCase();
+            searchInput.value = code;
             if (!code) {
                 e.preventDefault();
                 searchInput.focus();

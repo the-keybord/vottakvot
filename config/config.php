@@ -54,6 +54,11 @@ define('APP_NAME', 'TikTak');
 define('APP_TAGLINE', 'Universal Student Gateway');
 define('APP_DOMAIN', 'tik.tak.md');
 
+// Access Code Constraints
+define('CODE_DEFAULT_LENGTH', 6);
+define('CODE_MIN_LENGTH', 1);
+define('CODE_MAX_LENGTH', 32);
+
 // Default initial professor account if no users exist in database
 // Configurable via environment variables: ADMIN_USERNAME, ADMIN_PASSWORD, ADMIN_NAME
 define('DEFAULT_PROF_USERNAME', getenv('ADMIN_USERNAME') ?: 'prof');

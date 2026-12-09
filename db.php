@@ -99,7 +99,7 @@ function initialize_mysql_schema(PDO $pdo) {
     $pdo->exec("CREATE TABLE IF NOT EXISTS `resources` (
         `id` INT AUTO_INCREMENT PRIMARY KEY,
         `user_id` INT NULL,
-        `code` VARCHAR(10) NOT NULL UNIQUE,
+        `code` VARCHAR(50) NOT NULL UNIQUE,
         `title` VARCHAR(255) NOT NULL DEFAULT '',
         `type` ENUM('redirect', 'text', 'files', 'hosting', 'links') NOT NULL DEFAULT 'redirect',
         `content_link` TEXT NULL,
@@ -113,9 +113,14 @@ function initialize_mysql_schema(PDO $pdo) {
         INDEX (`user_id`)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;");
 
-    // Auto-update enum if previously created without 'files', 'hosting', or 'links'
+    // Auto-update enum if previously created without 'files', 'hosting', or 'links', and widen code column
     try {
-        $pdo->exec("ALTER TABLE `resources` MODIFY COLUMN `type` ENUM('redirect', 'text', 'files', 'hosting', 'links') NOT NULL DEFAULT 'redirect'");
+        $pdo->exec("ALTER TABLE `resources` MODIFY COLUMN `type` ENUM('redirect', 'text', 'files', 'hosting', 'links', 'course') NOT NULL DEFAULT 'redirect'");
+    } catch (\Throwable $e) {
+        // Ignore if already updated or permissions restricted
+    }
+    try {
+        $pdo->exec("ALTER TABLE `resources` MODIFY COLUMN `code` VARCHAR(50) NOT NULL");
     } catch (\Throwable $e) {
         // Ignore if already updated or permissions restricted
     }
@@ -124,7 +129,7 @@ function initialize_mysql_schema(PDO $pdo) {
     $pdo->exec("CREATE TABLE IF NOT EXISTS `resource_files` (
         `id` INT AUTO_INCREMENT PRIMARY KEY,
         `resource_id` INT NOT NULL,
-        `code` VARCHAR(10) NOT NULL,
+        `code` VARCHAR(50) NOT NULL,
         `original_filename` VARCHAR(255) NOT NULL,
         `stored_filename` VARCHAR(255) NOT NULL,
         `s3_key` VARCHAR(500) NOT NULL,
@@ -142,11 +147,16 @@ function initialize_mysql_schema(PDO $pdo) {
         INDEX (`is_pinned`)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;");
 
-    // Auto-add is_pinned column if table already exists
+    // Auto-add is_pinned column and widen code column if table already exists
     try {
         $pdo->exec("ALTER TABLE `resource_files` ADD COLUMN `is_pinned` TINYINT(1) NOT NULL DEFAULT 0");
     } catch (\Throwable $e) {
         // Column already exists
+    }
+    try {
+        $pdo->exec("ALTER TABLE `resource_files` MODIFY COLUMN `code` VARCHAR(50) NOT NULL");
+    } catch (\Throwable $e) {
+        // Ignore if already updated or permissions restricted
     }
 
     // Access logs
