@@ -48,7 +48,7 @@ $reservedDirect = [
     'api', 'prof', 'sites', 'assets', 'config', 'includes',
     'data', 'scripts', 'scratch', 'login', 'logout', 'view',
     'index', 'admin', 'dashboard', 'favicon', 'robots', 'static',
-    'vendor', 'router'
+    'vendor', 'router', 'agent'
 ];
 if (preg_match('~^/([a-zA-Z0-9](?:[a-zA-Z0-9-]{0,30}[a-zA-Z0-9])?)/?$~i', $uri, $matches) && !in_array(strtolower($matches[1]), $reservedDirect, true)) {
     $_GET['code'] = $matches[1];

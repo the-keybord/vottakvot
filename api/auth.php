@@ -28,7 +28,7 @@ $pdo = get_db_connection();
 // 1. CREATE TEACHER (Strictly requires active professor session)
 // -------------------------------------------------------------
 if ($action === 'create_teacher') {
-    if (!is_logged_in()) {
+    if (!is_session_logged_in()) {
         http_response_code(401);
         echo json_encode(['success' => false, 'error' => 'Unauthorized. Only logged-in teachers can create new teacher accounts.']);
         exit;

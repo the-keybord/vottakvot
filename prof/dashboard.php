@@ -55,6 +55,7 @@ $baseUrl = get_base_url();
             <span class="brand-badge">Professor</span>
         </a>
         <div class="header-actions">
+            <button type="button" class="btn btn-ghost btn-sm" onclick="openAgentApiModal()" style="font-size: 0.78rem; font-weight: 600;" title="Manage API Keys for AI Agents & CLI">🤖 Agent API</button>
             <button type="button" class="btn btn-ghost btn-sm" onclick="openModal('addTeacherModal')" style="font-size: 0.78rem; opacity: 0.75; font-weight: 500;" title="Create another teacher account">+ Teacher</button>
             <a href="/" target="_blank" class="btn btn-ghost btn-sm">Public Gateway ↗</a>
             <a href="/prof/logout.php" class="btn btn-danger btn-sm">Sign Out</a>
@@ -971,6 +972,73 @@ $baseUrl = get_base_url();
         </div>
     </div>
 
+
+    <!-- Agent API Keys Modal -->
+    <div id="agentApiModal" class="modal-backdrop">
+        <div class="modal-box modal-box-wide" style="max-width: 680px;">
+            <div class="modal-header">
+                <h2 class="modal-title" style="font-size: 1.2rem;">🤖 Agent API &amp; Keys</h2>
+                <button class="modal-close" onclick="closeModal('agentApiModal')">&times;</button>
+            </div>
+            <div class="modal-body" style="display: grid; gap: 1.25rem;">
+                <p style="font-size: 0.86rem; color: var(--text-muted); margin: 0; line-height: 1.55;">
+                    Connect your AI coding agents (Antigravity, CLI scripts, CI) directly to TikTak. Keys are scoped to your teacher account (<strong><?= htmlspecialchars($user['username']) ?></strong>) and stored hashed on the server.
+                </p>
+
+                <!-- Generate New Key Form -->
+                <form id="createApiKeyForm" onsubmit="handleCreateApiKey(event)" style="display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap;">
+                    <input
+                        type="text"
+                        id="inputApiKeyLabel"
+                        class="form-control"
+                        placeholder="Key label (e.g. Antigravity Laptop, Home PC)"
+                        maxlength="80"
+                        style="flex: 1; min-width: 220px;"
+                        autocomplete="off"
+                        required
+                    >
+                    <button type="submit" id="btnGenerateApiKey" class="btn btn-primary btn-sm" style="white-space: nowrap;">
+                        🔑 Generate Key
+                    </button>
+                </form>
+
+                <!-- One-Time Created Key Banner -->
+                <div id="newApiKeyBanner" style="display: none; background: rgba(16, 185, 129, 0.08); border: 1.5px solid rgba(16, 185, 129, 0.45); border-radius: 10px; padding: 1rem; gap: 0.75rem;">
+                    <div style="font-weight: 700; color: #059669; font-size: 0.9rem;">
+                        ✅ API Key Created — Copy it now! It will not be shown again.
+                    </div>
+                    <div>
+                        <div style="font-size: 0.72rem; color: var(--text-dim); text-transform: uppercase; margin-bottom: 0.25rem;">API Key (Bearer Token)</div>
+                        <div style="display: flex; gap: 0.5rem;">
+                            <input type="text" id="newApiKeyValue" class="form-control" readonly style="font-family: var(--font-mono); font-size: 0.82rem; font-weight: 600;">
+                            <button type="button" class="btn btn-primary btn-sm" onclick="copyToClipboard(document.getElementById('newApiKeyValue').value, 'API key copied!')">Copy Key</button>
+                        </div>
+                    </div>
+                    <div>
+                        <div style="font-size: 0.72rem; color: var(--text-dim); text-transform: uppercase; margin-bottom: 0.25rem;">One-Time Antigravity / CLI Login Command</div>
+                        <div style="display: flex; gap: 0.5rem;">
+                            <input type="text" id="newApiKeyLoginCmd" class="form-control" readonly style="font-family: var(--font-mono); font-size: 0.76rem;">
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="copyToClipboard(document.getElementById('newApiKeyLoginCmd').value, 'Login command copied!')">Copy Cmd</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Active Keys List -->
+                <div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                        <h3 style="margin: 0; font-size: 0.92rem; color: var(--text-main);">Active API Keys</h3>
+                        <span style="font-size: 0.76rem; color: var(--text-dim);">Endpoint: <code><?= htmlspecialchars($baseUrl) ?>/api/agent.php</code></span>
+                    </div>
+                    <div id="agentApiKeysList" style="display: grid; gap: 0.55rem;">
+                        <div style="font-size: 0.84rem; color: var(--text-muted); padding: 1rem; text-align: center;">Loading keys...</div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('agentApiModal')">Close</button>
+            </div>
+        </div>
+    </div>
 
     <!-- Add Teacher Modal (Discreet) -->
     <div id="addTeacherModal" class="modal-backdrop">

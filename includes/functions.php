@@ -50,7 +50,7 @@ function is_reserved_resource_code(string $code): bool {
         'API', 'PROF', 'SITES', 'ASSETS', 'CONFIG', 'INCLUDES',
         'DATA', 'SCRIPTS', 'SCRATCH', 'LOGIN', 'LOGOUT', 'VIEW',
         'INDEX', 'ADMIN', 'DASHBOARD', 'FAVICON', 'ROBOTS', 'STATIC',
-        'VENDOR', 'ROUTER'
+        'VENDOR', 'ROUTER', 'AGENT'
     ];
     return in_array(strtoupper(trim($code)), $reserved, true);
 }
@@ -144,14 +144,54 @@ function human_time_diff(int $seconds): string {
 }
 
 /**
- * Authentication Helpers
+ * Authentication Helpers (Browser Session + Stateless Bearer API Key)
  */
-function is_logged_in(): bool {
+function set_api_user(?array $user): void {
+    $GLOBALS['tiktak_api_user'] = $user;
+}
+
+function get_api_user(): ?array {
+    return (isset($GLOBALS['tiktak_api_user']) && is_array($GLOBALS['tiktak_api_user']) && !empty($GLOBALS['tiktak_api_user']['id']))
+        ? $GLOBALS['tiktak_api_user']
+        : null;
+}
+
+function is_api_authenticated(): bool {
+    return get_api_user() !== null;
+}
+
+function is_session_logged_in(): bool {
     return !empty($_SESSION['tiktak_user_id']);
 }
 
+function is_logged_in(): bool {
+    return is_session_logged_in() || is_api_authenticated();
+}
+
 function current_user(): ?array {
-    if (!is_logged_in()) {
+    $apiUser = get_api_user();
+    if ($apiUser !== null) {
+        $userId = $apiUser['id'];
+        if (defined('DB_DRIVER') && DB_DRIVER === 'pocketbase') {
+            if ($userId === 1 || $userId === '1') {
+                $userId = 'tyoun07mmiuck1b';
+            }
+        } else {
+            if ($userId === 'tyoun07mmiuck1b') {
+                $userId = 1;
+            }
+        }
+        return [
+            'id' => $userId,
+            'username' => $apiUser['username'] ?? 'prof',
+            'name' => $apiUser['name'] ?? 'Professor',
+            'auth_type' => 'api_key',
+            'key_id' => $apiUser['key_id'] ?? null,
+            'key_label' => $apiUser['key_label'] ?? null,
+        ];
+    }
+
+    if (!is_session_logged_in()) {
         return null;
     }
     $userId = $_SESSION['tiktak_user_id'];
@@ -170,6 +210,7 @@ function current_user(): ?array {
         'id' => $userId,
         'username' => $_SESSION['tiktak_username'] ?? '',
         'name' => $_SESSION['tiktak_name'] ?? 'Professor',
+        'auth_type' => 'session',
     ];
 }
 

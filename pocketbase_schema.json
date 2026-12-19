@@ -172,5 +172,67 @@
     "createRule": "",
     "updateRule": null,
     "deleteRule": null
+  },
+  {
+    "name": "tiktak_api_keys",
+    "type": "base",
+    "system": false,
+    "fields": [
+      {
+        "name": "user_id",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "username",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "user_name",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "label",
+        "type": "text",
+        "required": true,
+        "presentable": true
+      },
+      {
+        "name": "key_prefix",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "key_hash",
+        "type": "text",
+        "required": true
+      },
+      {
+        "name": "is_active",
+        "type": "bool",
+        "required": false
+      },
+      {
+        "name": "last_used_at",
+        "type": "text",
+        "required": false
+      },
+      {
+        "name": "created_at",
+        "type": "text",
+        "required": false
+      }
+    ],
+    "indexes": [
+      "CREATE UNIQUE INDEX `idx_tiktak_api_keys_hash` ON `tiktak_api_keys` (`key_hash`)",
+      "CREATE INDEX `idx_tiktak_api_keys_user` ON `tiktak_api_keys` (`user_id`)"
+    ],
+    "listRule": null,
+    "viewRule": null,
+    "createRule": null,
+    "updateRule": null,
+    "deleteRule": null
   }
 ]

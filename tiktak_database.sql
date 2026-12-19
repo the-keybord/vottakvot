@@ -124,4 +124,25 @@ INSERT INTO `access_logs` (`id`, `resource_id`, `accessed_at`, `ip_hash`, `user_
 INSERT INTO `access_logs` (`id`, `resource_id`, `accessed_at`, `ip_hash`, `user_agent`) VALUES ('26', '6', '2026-09-23 16:50:39', '66bdec9161ed209049206a8a3936c771fcdd62c71ed57861d259229cbdaae65f', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36');
 INSERT INTO `access_logs` (`id`, `resource_id`, `accessed_at`, `ip_hash`, `user_agent`) VALUES ('27', '6', '2026-09-23 16:50:43', '66bdec9161ed209049206a8a3936c771fcdd62c71ed57861d259229cbdaae65f', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/153.0.0.0 Safari/537.36');
 
+-- --------------------------------------------------------
+-- Table structure for `api_keys`
+-- --------------------------------------------------------
+DROP TABLE IF EXISTS `api_keys`;
+CREATE TABLE `api_keys` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `user_id` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `username` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '',
+  `user_name` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'Professor',
+  `label` varchar(100) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'Agent Key',
+  `key_prefix` varchar(32) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `key_hash` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `is_active` tinyint(1) NOT NULL DEFAULT '1',
+  `last_used_at` datetime DEFAULT NULL,
+  `created_at` datetime DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `key_hash` (`key_hash`),
+  KEY `user_id` (`user_id`),
+  KEY `is_active` (`is_active`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 SET FOREIGN_KEY_CHECKS = 1;

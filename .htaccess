@@ -5,6 +5,10 @@ DirectoryIndex index.php index.html
     RewriteEngine On
     RewriteBase /
 
+    # Preserve Authorization header for Bearer API authentication on Apache/CGI/FPM
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule ^ - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
     # Allow existing files and directories to pass through directly
     RewriteCond %{REQUEST_FILENAME} -f [OR]
     RewriteCond %{REQUEST_FILENAME} -d

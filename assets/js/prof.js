@@ -1928,3 +1928,135 @@ async function unlinkGithubRepo() {
         showToast('Network error unlinking repo', 'error');
     }
 }
+
+/**
+ * ============================================================================
+ * Agent API Keys Management Modal
+ * ============================================================================
+ */
+let agentApiBaseUrl = window.location.origin;
+
+function openAgentApiModal() {
+    const banner = document.getElementById('newApiKeyBanner');
+    if (banner) banner.style.display = 'none';
+    const labelInput = document.getElementById('inputApiKeyLabel');
+    if (labelInput) labelInput.value = '';
+    openModal('agentApiModal');
+    loadAgentApiKeys();
+}
+
+async function loadAgentApiKeys() {
+    const container = document.getElementById('agentApiKeysList');
+    if (!container) return;
+    container.innerHTML = '<div style="font-size: 0.84rem; color: var(--text-muted); padding: 1rem; text-align: center;">Loading keys...</div>';
+
+    try {
+        const res = await fetch('/api/api_keys.php?action=list');
+        const data = await res.json();
+        if (data.success) {
+            if (data.base_url) agentApiBaseUrl = data.base_url;
+            renderAgentApiKeys(data.keys || []);
+        } else {
+            container.innerHTML = `<div style="font-size: 0.84rem; color: var(--accent-rose); padding: 1rem; text-align: center;">${escapeHtmlAttr(data.error || 'Failed to load keys')}</div>`;
+        }
+    } catch (err) {
+        container.innerHTML = '<div style="font-size: 0.84rem; color: var(--accent-rose); padding: 1rem; text-align: center;">Network error loading API keys</div>';
+    }
+}
+
+function renderAgentApiKeys(keys) {
+    const container = document.getElementById('agentApiKeysList');
+    if (!container) return;
+
+    if (!keys || keys.length === 0) {
+        container.innerHTML = `
+            <div style="font-size: 0.84rem; color: var(--text-muted); padding: 1.25rem; text-align: center; border: 1px dashed var(--border-color); border-radius: 8px;">
+                No API keys yet. Generate one above to connect your Antigravity agents.
+            </div>
+        `;
+        return;
+    }
+
+    container.innerHTML = keys.map(k => {
+        const lastUsed = k.last_used_at ? `Last used: ${escapeHtmlAttr(k.last_used_at)}` : 'Never used';
+        const created = k.created_at ? `Created: ${escapeHtmlAttr(k.created_at)}` : '';
+        return `
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.7rem 0.9rem; background: var(--bg-glass); border: 1px solid var(--border-color); border-radius: 8px; flex-wrap: wrap;">
+                <div style="min-width: 0;">
+                    <div style="font-weight: 700; font-size: 0.88rem; color: var(--text-main); display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+                        <span>${escapeHtmlAttr(k.label)}</span>
+                        <code style="font-size: 0.76rem; color: var(--accent-cyan); font-weight: 600;">${escapeHtmlAttr(k.key_prefix)}••••••••</code>
+                    </div>
+                    <div style="font-size: 0.74rem; color: var(--text-dim); margin-top: 0.2rem;">
+                        ${created}${created ? ' &bull; ' : ''}${lastUsed}
+                    </div>
+                </div>
+                <button type="button" class="btn btn-danger btn-sm" onclick="revokeAgentApiKey('${escapeHtmlAttr(k.id)}', '${escapeHtmlAttr(k.label)}')">
+                    Revoke
+                </button>
+            </div>
+        `;
+    }).join('');
+}
+
+async function handleCreateApiKey(e) {
+    e.preventDefault();
+    const labelInput = document.getElementById('inputApiKeyLabel');
+    const btn = document.getElementById('btnGenerateApiKey');
+    const label = labelInput ? labelInput.value.trim() : 'Agent Key';
+    if (!label) return;
+
+    if (btn) { btn.disabled = true; btn.innerText = 'Generating...'; }
+
+    try {
+        const res = await fetch('/api/api_keys.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'create', label: label })
+        });
+        const data = await res.json();
+        if (data.success && data.key) {
+            if (data.base_url) agentApiBaseUrl = data.base_url;
+            const rawKey = data.key.raw_key;
+            const banner = document.getElementById('newApiKeyBanner');
+            const keyInput = document.getElementById('newApiKeyValue');
+            const cmdInput = document.getElementById('newApiKeyLoginCmd');
+            if (keyInput) keyInput.value = rawKey;
+            if (cmdInput) {
+                cmdInput.value = `python ~/.gemini/config/skills/tiktak-deploy/scripts/tiktak.py login --url ${agentApiBaseUrl} --key ${rawKey}`;
+            }
+            if (banner) banner.style.display = 'grid';
+            if (labelInput) labelInput.value = '';
+            showToast('API key generated!', 'success');
+            loadAgentApiKeys();
+        } else {
+            showToast(data.error || 'Failed to generate API key', 'error');
+        }
+    } catch (err) {
+        showToast('Network error generating API key', 'error');
+    } finally {
+        if (btn) { btn.disabled = false; btn.innerText = '🔑 Generate Key'; }
+    }
+}
+
+async function revokeAgentApiKey(id, label) {
+    if (!confirm(`Revoke API key "${label}"? Any agent using this key will immediately lose access.`)) {
+        return;
+    }
+    try {
+        const res = await fetch('/api/api_keys.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'revoke', id: id })
+        });
+        const data = await res.json();
+        if (data.success) {
+            showToast(`Revoked key "${label}"`, 'success');
+            loadAgentApiKeys();
+        } else {
+            showToast(data.error || 'Failed to revoke key', 'error');
+        }
+    } catch (err) {
+        showToast('Network error revoking key', 'error');
+    }
+}

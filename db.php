@@ -170,6 +170,22 @@ function initialize_mysql_schema(PDO $pdo) {
         INDEX (`accessed_at`)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;");
 
+    // Agent API keys
+    $pdo->exec("CREATE TABLE IF NOT EXISTS `api_keys` (
+        `id` INT AUTO_INCREMENT PRIMARY KEY,
+        `user_id` VARCHAR(64) NOT NULL,
+        `username` VARCHAR(100) NOT NULL DEFAULT '',
+        `user_name` VARCHAR(100) NOT NULL DEFAULT 'Professor',
+        `label` VARCHAR(100) NOT NULL DEFAULT 'Agent Key',
+        `key_prefix` VARCHAR(32) NOT NULL,
+        `key_hash` VARCHAR(64) NOT NULL UNIQUE,
+        `is_active` TINYINT(1) NOT NULL DEFAULT 1,
+        `last_used_at` DATETIME NULL,
+        `created_at` DATETIME DEFAULT CURRENT_TIMESTAMP,
+        INDEX (`user_id`),
+        INDEX (`is_active`)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;");
+
     seed_default_admin($pdo);
 }
 
@@ -225,6 +241,19 @@ function initialize_sqlite_schema(PDO $pdo) {
         accessed_at DATETIME DEFAULT CURRENT_TIMESTAMP,
         ip_hash TEXT NULL,
         user_agent TEXT NULL
+    );");
+
+    $pdo->exec("CREATE TABLE IF NOT EXISTS api_keys (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id TEXT NOT NULL,
+        username TEXT NOT NULL DEFAULT '',
+        user_name TEXT NOT NULL DEFAULT 'Professor',
+        label TEXT NOT NULL DEFAULT 'Agent Key',
+        key_prefix TEXT NOT NULL,
+        key_hash TEXT NOT NULL UNIQUE,
+        is_active INTEGER NOT NULL DEFAULT 1,
+        last_used_at DATETIME NULL,
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     );");
 
     seed_default_admin($pdo);
