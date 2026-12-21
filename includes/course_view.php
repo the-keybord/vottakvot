@@ -338,6 +338,14 @@ function renderAirCards() {
         courseCards = [];
     }
 
+    const totalCards = courseCards.length + (IS_TEACHER && isEditMode ? 1 : 0);
+    const isMultiRow = totalCards >= 5;
+    track.classList.toggle('is-multirow', isMultiRow);
+    const container = track.closest('.course-air-carousel-container');
+    if (container) container.classList.toggle('is-multirow', isMultiRow);
+    const wrapper = track.closest('.course-page-wrapper');
+    if (wrapper) wrapper.classList.toggle('has-multirow-cards', isMultiRow);
+
     // Render cards
     courseCards.forEach((c, idx) => {
         const domain = extractDomain(c.url);
@@ -363,7 +371,7 @@ function renderAirCards() {
                 </span>
             </div>
             <div class="air-card-body">
-                <h3 class="air-card-title">${escapeHtml(c.title || 'Resource')}</h3>
+                <h3 class="air-card-title" title="${escapeHtml(c.title || 'Resource')}">${escapeHtml(c.title || 'Resource')}</h3>
                 ${c.desc ? `<p class="air-card-desc">${escapeHtml(c.desc)}</p>` : ''}
             </div>
             
