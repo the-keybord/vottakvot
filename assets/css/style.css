@@ -3035,7 +3035,9 @@ textarea.form-control {
 
 /* Floating Colorful Air-Cards */
 .air-card {
-  flex: 0 0 240px;
+  flex: 1 1 200px;
+  max-width: 260px;
+  min-width: 190px;
   border-radius: 18px;
   box-shadow: 0 8px 22px -4px rgba(0, 0, 0, 0.08), 0 2px 6px rgba(0, 0, 0, 0.04);
   padding: 1rem 1.15rem;
@@ -3189,14 +3191,14 @@ textarea.form-control {
   font-size: 0.95rem;
 }
 
-/* Multi-Row Compact Grid when 5 or more cards */
+/* Multi-Row Compact Grid when > 5 cards (5 cards per row) */
 .course-air-carousel-container.is-multirow {
   padding: 0.85rem 1.5rem 0.35rem;
 }
 
 .course-air-carousel-track.is-multirow {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 0.75rem 0.9rem;
   overflow-x: visible;
   padding: 0.25rem 0.25rem 0.55rem;
@@ -3205,6 +3207,7 @@ textarea.form-control {
 .course-air-carousel-track.is-multirow .air-card {
   flex: none;
   width: auto;
+  max-width: none;
   min-width: 0;
   min-height: 92px;
   padding: 0.65rem 0.85rem;
@@ -3463,6 +3466,12 @@ textarea.form-control {
 }
 
 /* Responsive Adjustments */
+@media (max-width: 1100px) {
+  .course-air-carousel-track.is-multirow {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 900px) {
   .course-air-carousel-track.is-multirow {
     grid-template-columns: repeat(3, minmax(0, 1fr));

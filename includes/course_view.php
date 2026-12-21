@@ -339,7 +339,7 @@ function renderAirCards() {
     }
 
     const totalCards = courseCards.length + (IS_TEACHER && isEditMode ? 1 : 0);
-    const isMultiRow = totalCards >= 5;
+    const isMultiRow = totalCards > 5;
     track.classList.toggle('is-multirow', isMultiRow);
     const container = track.closest('.course-air-carousel-container');
     if (container) container.classList.toggle('is-multirow', isMultiRow);
